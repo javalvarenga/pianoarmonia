@@ -20,9 +20,9 @@
 }
 
 .home-title {
-  margin: 0;
+  margin: 0 0 1rem;
   font-size: clamp(1.6rem, 5vw, 2.6rem);
-  color: var(--accent-bright);
+  color: var(--accent-strong);
   font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 2px;
