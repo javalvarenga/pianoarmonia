@@ -8,7 +8,7 @@ const Home = () => {
         <h2 className="home-title">Bienvenido a PianoArmonia</h2>
         <div className="home-divider"></div>
         <p className="home-subtitle">
-          Explora las escalas musicales y sus acordes en el piano interactivo.
+          Descubre acordes con PianoArmonia.
         </p>
       </div>
 
