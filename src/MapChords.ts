@@ -30,6 +30,7 @@ const NOTE_TO_MIDI: Record<string, number> = {
   'F#': 6, 'Gb': 6, 'G': 7, 'G#': 8, 'Ab': 8, 'A': 9, 'A#': 10, 'Bb': 10, 'B': 11
 };
 
+// Devuelve una lista de números MIDI que representan las notas del acorde.
 export function MapChords(root: number | string, type: ChordType): number[] {
   let rootMidi: number;
 
