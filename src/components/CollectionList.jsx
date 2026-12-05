@@ -1,7 +1,7 @@
 import React from 'react';
+import { Box, Typography, Paper, Grid, Divider } from '@mui/material';
 import Piano from './Piano.jsx';
 import Acorde from './Acorde.jsx';
-import './CollectionList.css';
 import { Chord } from '@tonaljs/tonal';
 import { getChordName, getScaleNotesFromIntervals } from '../utils/scaleGenerator.ts';
 
@@ -10,44 +10,34 @@ import { getChordName, getScaleNotesFromIntervals } from '../utils/scaleGenerato
  * estructuradas por Colección -> Nota Raíz (chords) -> Acorde (qualities).
  */
 const CollectionList = ({ data = [] }) => {
-  // Función para obtener colores por grado
   const getColorByDegree = (degree) => {
     const colorMap = {
-      1: '#FF6B6B', // Rojo
-      2: '#4ECDC4', // Turquesa
-      3: '#45B7D1', // Azul
-      4: '#96CEB4', // Verde
-      5: '#FFEAA7', // Amarillo
-      6: '#DDA0DD', // Ciruela
-      7: '#98D8C8', // Verde agua
-      8: '#F7DC6F', // Oro
-      9: '#BB8FCE', // Lavanda
-      10: '#85C1E9', // Celeste
-      11: '#F8C471', // Melocotón
-      12: '#82E0AA'  // Menta
+      1: '#FF6B6B', 2: '#4ECDC4', 3: '#45B7D1', 4: '#96CEB4',
+      5: '#FFEAA7', 6: '#DDA0DD', 7: '#98D8C8', 8: '#F7DC6F',
+      9: '#BB8FCE', 10: '#85C1E9', 11: '#F8C471', 12: '#82E0AA'
     };
-    return colorMap[degree] || '#CCCCCC'; // Gris por defecto
+    return colorMap[degree] || '#CCCCCC';
   };
 
-  // Filtrar colecciones que tienen acordes
   const validCollections = data.filter(collection => 
     collection.chords && collection.chords.length > 0
   );
 
   if (validCollections.length === 0) {
     return (
-      <div className="collection-list">
-        <h2>Colecciones Musicales</h2>
-        <p className="empty-message">No hay colecciones definidas.</p>
-      </div>
+      <Box sx={{ textAlign: 'center', py: 4 }}>
+        <Typography variant="h4" gutterBottom>Colecciones Musicales</Typography>
+        <Typography color="textSecondary">No hay colecciones definidas.</Typography>
+      </Box>
     );
   }
 
   return (
-    <div className="collection-list">
-      <h2>Colecciones Musicales</h2>
+    <Box sx={{ width: '100%' }}>
+      <Typography variant="h4" align="center" gutterBottom sx={{ mb: 4 }}>
+        Colecciones Musicales
+      </Typography>
       {validCollections.map((collection) => {
-        // Obtener las notas de la escala para mostrarlas en el piano inicial
         const tonic = collection.chords[0]?.note;
         const scaleNotes = tonic && collection.mode
           ? getScaleNotesFromIntervals(tonic, collection.mode)
@@ -57,53 +47,60 @@ const CollectionList = ({ data = [] }) => {
           : '';
 
         return (
-          <div key={collection.id} className="collection-item">
-            <h3 className="collection-title">{collection.name}</h3>
-            {/* Piano con todas las notas de la escala resaltadas */}
+          <Paper key={collection.id} elevation={3} sx={{ p: 3, mb: 4, borderRadius: 4 }}>
+            <Typography variant="h5" color="primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+              {collection.name}
+            </Typography>
+            
             {scaleNotes.length > 0 && (
-              <div className="collection-scale-piano">
+              <Box sx={{ my: 3, display: 'flex', justifyContent: 'center' }}>
                 <Piano
                   scale={scaleLabel}
                   scaleNotes={scaleNotes}
                 />
-              </div>
+              </Box>
             )}
-            <div className="collection-content">
+            
+            <Divider sx={{ my: 3 }} />
+            
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {collection.chords && collection.chords.length > 0 ? (
-                <div className="chords-list">
-                  {collection.chords.map((rootNote) => (
-                    rootNote.chords && rootNote.chords.length > 0 ? (
-                      rootNote.chords.map((chord, chordIndex) => {
-                        // Crear el acorde usando Tonal
-                        const chordSymbol = chord.chordSymbol || getChordName(rootNote.note, collection.mode, chord.degree);
-                        const chordDetails = Chord.get(chordSymbol);
-                        
-                        // Usar el color del acorde si está definido, de lo contrario calcular por grado
-                        const chordColor = chord.color || getColorByDegree(chord.degree || (chordIndex % 12) + 1);
-                        
-                        return (
-                          <div key={`${collection.id}-${rootNote.note}-${chord.quality}`} className="chord-row">
+                collection.chords.map((rootNote) => (
+                  rootNote.chords && rootNote.chords.length > 0 ? (
+                    rootNote.chords.map((chord, chordIndex) => {
+                      const chordSymbol = chord.chordSymbol || getChordName(rootNote.note, collection.mode, chord.degree);
+                      const chordDetails = Chord.get(chordSymbol);
+                      const chordColor = chord.color || getColorByDegree(chord.degree || (chordIndex % 12) + 1);
+                      
+                      return (
+                        <Grid container spacing={2} key={`${collection.id}-${rootNote.note}-${chord.quality}`} 
+                              alignItems="center" sx={{ p: 1, borderRadius: 2, '&:hover': { bgcolor: 'action.hover' } }}>
+                          <Grid item xs={12} sm={4}>
                             <Acorde chordDetails={chordDetails} chordColor={chordColor} />
-                            <div className="piano-wrapper">
+                          </Grid>
+                          <Grid item xs={12} sm={8} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                            <Box sx={{ width: '100%', maxWidth: 500 }}>
                               <Piano 
                                 scale={`${rootNote.note} ${chord.quality}`}
                                 chord={chordSymbol}
                               />
-                            </div>
-                          </div>
-                        );
-                      })
-                    ) : null
-                  ))}
-                </div>
+                            </Box>
+                          </Grid>
+                        </Grid>
+                      );
+                    })
+                  ) : null
+                ))
               ) : (
-                <p className="empty-collection-message">No hay acordes definidos para esta colección.</p>
+                <Typography color="textSecondary" align="center">
+                  No hay acordes definidos para esta colección.
+                </Typography>
               )}
-            </div>
-          </div>
+            </Box>
+          </Paper>
         );
       })}
-    </div>
+    </Box>
   );
 };
 

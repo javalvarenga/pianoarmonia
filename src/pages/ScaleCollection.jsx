@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
+import { Box, Container, Typography, Paper } from '@mui/material';
 import CollectionList from '../components/CollectionList.jsx';
 import Piano from '../components/Piano.jsx';
 import { collections } from '../data/collections.js';
@@ -7,7 +8,6 @@ import { collections } from '../data/collections.js';
 const ScaleCollection = () => {
   const { note, mode } = useParams();
   
-  // Mapeo de notas en español a IDs de colección
   const noteMap = {
     'do': `c-${mode}`,
     're': `d-${mode}`,
@@ -18,53 +18,39 @@ const ScaleCollection = () => {
     'si': `b-${mode}`
   };
   
-  // Mapeo de notas en español a mayúsculas para filtrado
-  const noteToUpperCaseMap = {
-    'do': 'C',
-    're': 'D',
-    'mi': 'E',
-    'fa': 'F',
-    'sol': 'G',
-    'la': 'A',
-    'si': 'B'
-  };
-  
-  // Obtener el ID de la colección basado en la nota y el modo
   const collectionId = noteMap[note] || '';
-  
-  // Encontrar la colección específica
   const collection = collections.find(c => c.id === collectionId);
   
-  // Eliminamos el filtro por root.note para mostrar todos los acordes de la escala
   const filteredCollection = collection ? {
     ...collection,
     chords: collection.chords
   } : null;
   
-  // Obtener el primer acorde de la colección filtrada
   const firstRoot = filteredCollection?.chords?.[0];
   const firstChord = firstRoot?.chords?.[0];
   const scaleProp = firstRoot ? `${firstRoot.note} ${mode}` : `${note} ${mode}`;
   const chordProp = firstChord ? `${firstRoot.note}${firstChord.quality}` : undefined;
   
   return (
-    <div className="collections-container">
+    <Container maxWidth="lg" sx={{ py: 4 }}>
       {filteredCollection ? (
-        <>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <CollectionList data={[filteredCollection]} />
-          <div className="piano-highlight-container">
+          <Paper elevation={2} sx={{ p: 3, textAlign: 'center', borderRadius: 4 }}>
             <Piano 
               scale={scaleProp}
               chord={chordProp}
             />
-          </div>
-        </>
+          </Paper>
+        </Box>
       ) : (
-        <div className="empty-collection-message">
-          <p>No se encontraron acordes para la escala seleccionada.</p>
-        </div>
+        <Box sx={{ textAlign: 'center', py: 8 }}>
+          <Typography variant="h6" color="textSecondary">
+            No se encontraron acordes para la escala seleccionada.
+          </Typography>
+        </Box>
       )}
-    </div>
+    </Container>
   );
 };
 
