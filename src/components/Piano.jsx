@@ -2,16 +2,11 @@ import React, { useMemo, useCallback } from 'react';
 import { Chord } from '@tonaljs/tonal';
 import { normalizeNote } from '../utils/scaleGenerator.ts';
 import { logError } from '../utils/logger';
-import './Piano.css';
+import { Box, Typography } from '@mui/material';
 import RealisticKeyboard from './RealisticKeyboard.jsx';
 
 const NOTE_ORDER = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
-/**
- * Asigna octava a cada nota del acorde: empieza en la 1ª octava del teclado (4);
- * si una nota queda "antes" de la raíz en el cromático, sube a la octava 5.
- * Normaliza bemoles a sostenidos para que coincidan con NOTE_ORDER.
- */
 function notesWithOctaves(chordNotes, rootNote, baseOctave = 4) {
   if (!rootNote || chordNotes.length === 0) return [];
   const normalizedRoot = normalizeNote(rootNote);
@@ -57,14 +52,44 @@ const Piano = ({ scale, chord, notas = [], scaleNotes = [] }) => {
   );
 
   return (
-    <div className="piano-container">
-      {scale ? (
-        <p className="piano-scale-label">Escala: {scale}</p>
-      ) : null}
-      <div className="piano-keyboard-section">
+    <Box 
+      sx={{ 
+        bgcolor: 'background.default', 
+        borderRadius: 2, 
+        p: { xs: 1, sm: 2 }, 
+        border: '1px solid', 
+        borderColor: 'divider',
+        width: '100%',
+        boxSizing: 'border-box'
+      }}
+    >
+      {scale && (
+        <Typography 
+          variant="caption" 
+          sx={{ 
+            display: 'block', 
+            textAlign: 'center', 
+            mb: 1, 
+            color: 'text.secondary' 
+          }}
+        >
+          Escala: {scale}
+        </Typography>
+      )}
+      <Box 
+        sx={{ 
+          width: '100%', 
+          textAlign: 'center', 
+          overflowX: 'auto', 
+          overflowY: 'hidden', 
+          display: 'flex', 
+          justifyContent: 'center',
+          minWidth: 0 
+        }}
+      >
         <RealisticKeyboard highlightedNotes={highlighted} onAudioError={handleAudioError} />
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 };
 

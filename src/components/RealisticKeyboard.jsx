@@ -2,12 +2,78 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Piano as RPiano, MidiNumbers } from 'react-piano';
 import 'react-piano/dist/styles.css';
 import Soundfont from 'soundfont-player';
-import './RealisticKeyboard.css';
+import { Box, Typography, CircularProgress } from '@mui/material';
+import { styled } from '@mui/material/styles';
 
 /**
- * SoundfontProvider: carga un instrumento soundfont y expone
- * playNote / stopNote mediante render props.
+ * Styled components para sobrescribir los estilos de react-piano sin usar CSS externo.
+ * Utilizamos el nesting de Emotion/MUI para alcanzar las clases internas de la librería.
  */
+const PianoWrapper = styled(Box)(({ theme }) => ({
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  
+  '& .react-piano': {
+    background: 'linear-gradient(180deg, #1a1208 0%, #0d0804 100%)',
+    borderRadius: '8px',
+    padding: '10px 8px 12px',
+    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(212, 136, 42, 0.1), inset 0 -2px 0 rgba(0, 0, 0, 0.4)',
+    border: '2px solid #3a2c18',
+    minHeight: '120px',
+  },
+
+  '& .react-piano__key': {
+    borderRadius: '0 0 4px 4px',
+    transition: 'background 0.08s ease, box-shadow 0.08s ease, transform 0.05s ease',
+  },
+
+  '& .react-piano__key--natural': {
+    background: 'linear-gradient(180deg, #faf6ec 0%, #f0e8d0 55%, #e0d4b8 88%, #c8b890 100%)',
+    border: '1px solid #4a3820',
+    borderTop: '1px solid #5a4830',
+    boxShadow: 'inset 0 -6px 8px rgba(0, 0, 0, 0.12), inset 1px 0 0 rgba(255, 255, 240, 0.3), inset -1px 0 0 rgba(80, 60, 30, 0.2), 0 3px 0 #6a5a35, 0 5px 6px rgba(0, 0, 0, 0.4)',
+    '&:not(:last-child)': {
+      borderRight: '1px solid #8a7858',
+    },
+    '&:hover': {
+      background: 'linear-gradient(180deg, #fff8ee 0%, #f5edd8 55%, #e8dcc0 88%, #d0c098 100%)',
+    },
+  },
+
+  '& .react-piano__key--accidental': {
+    background: 'linear-gradient(180deg, #2a2420 0%, #1a1612 15%, #0a0806 50%, #050402 90%, #1a1612 100%)',
+    border: '1px solid #000',
+    borderTop: '1px solid #3a342e',
+    boxShadow: 'inset 0 -4px 6px rgba(255, 255, 255, 0.03), inset 0 2px 3px rgba(255, 255, 255, 0.08), 0 4px 0 #000, 0 6px 8px rgba(0, 0, 0, 0.6)',
+    zIndex: 2,
+    '&:hover': {
+      background: 'linear-gradient(180deg, #3a342e 0%, #2a2420 15%, #1a1612 50%, #0a0806 90%, #2a2420 100%)',
+    },
+  },
+
+  '& .react-piano__key--active.react-piano__key--natural': {
+    background: 'linear-gradient(180deg, #fce5b8 0%, #f0c060 40%, #d4882a 70%, #b87020 100%) !important',
+    borderColor: '#8a5810 !important',
+    boxShadow: '0 0 14px #f0a040, 0 0 28px rgba(212, 136, 42, 0.3), inset 0 0 8px rgba(255, 200, 80, 0.4), 0 3px 0 #6a4a18, 0 5px 8px rgba(0, 0, 0, 0.4) !important',
+    transform: 'translateY(2px)',
+    '&:hover': {
+      background: 'linear-gradient(180deg, #ffe8c8 0%, #f5c870 40%, #d4882a 70%, #b87020 100%) !important',
+    },
+  },
+
+  '& .react-piano__key--active.react-piano__key--accidental': {
+    background: 'linear-gradient(180deg, #8a5810 0%, #b87020 15%, #d4882a 40%, #a06018 80%, #6a4008 100%) !important',
+    borderColor: '#5a3808 !important',
+    boxShadow: '0 0 16px #f0a040, 0 0 32px rgba(212, 136, 42, 0.35), inset 0 0 6px rgba(255, 200, 80, 0.3), 0 4px 0 #4a3008, 0 6px 10px rgba(0, 0, 0, 0.5) !important',
+    transform: 'translateY(2px)',
+    '&:hover': {
+      background: 'linear-gradient(180deg, #9a6818 0%, #c87828 15%, #d4882a 40%, #a06018 80%, #6a4008 100%) !important',
+    },
+  },
+}));
+
 const SoundfontProvider = ({
   instrumentName = 'acoustic_grand_piano',
   onAudioError,
@@ -21,7 +87,6 @@ const SoundfontProvider = ({
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) {
       const msg = 'AudioContext no disponible en este navegador';
-      console.error(msg);
       onAudioError?.(msg);
       return;
     }
@@ -36,7 +101,6 @@ const SoundfontProvider = ({
         if (!cancelled) setInstrument(inst);
       })
       .catch((err) => {
-        console.error('Error loading soundfont:', err);
         onAudioError?.(`No se pudo cargar el soundfont "${instrumentName}"`, err);
       });
 
@@ -54,7 +118,6 @@ const SoundfontProvider = ({
         try {
           instrument.play(midiNumber);
         } catch (err) {
-          console.error('Error al reproducir nota:', err);
           onAudioError?.(`Error al reproducir nota MIDI ${midiNumber}`, err);
         }
       } else {
@@ -83,10 +146,6 @@ const SoundfontProvider = ({
   });
 };
 
-/**
- * Hook para medir el ancho de un elemento contenedor de forma reactiva.
- * Devuelve el ancho en pixeles (0 hasta que se mide).
- */
 function useContainerWidth() {
   const ref = useRef(null);
   const [width, setWidth] = useState(0);
@@ -94,13 +153,8 @@ function useContainerWidth() {
   useEffect(() => {
     if (!ref.current) return;
     const el = ref.current;
-
-    const measure = () => {
-      setWidth(el.clientWidth);
-    };
-
+    const measure = () => setWidth(el.clientWidth);
     measure();
-
     if (typeof ResizeObserver !== 'undefined') {
       const ro = new ResizeObserver(measure);
       ro.observe(el);
@@ -114,36 +168,17 @@ function useContainerWidth() {
   return [ref, width];
 }
 
-/**
- * RealisticKeyboard
- *
- * Piano realista construido con react-piano + soundfont-player.
- *
- * Props:
- *  - highlightedNotes: array de strings con nombres de nota (ej. "C4", "E4")
- *    que se resaltan permanentemente con fondo ambar (var(--glow-accent)).
- */
 const RealisticKeyboard = ({ highlightedNotes = [], onAudioError }) => {
   const firstNote = MidiNumbers.fromNote('C4');
   const lastNote = MidiNumbers.fromNote('B5');
-
-  // Medir el ancho real del contenedor para pasarlo a react-piano
   const [containerRef, containerWidth] = useContainerWidth();
 
-  // Convertir highlightedNotes (strings) a numeros MIDI
   const highlightedMidis = (highlightedNotes || [])
     .map((n) => {
-      try {
-        return MidiNumbers.fromNote(n);
-      } catch (e) {
-        return null;
-      }
+      try { return MidiNumbers.fromNote(n); } catch (e) { return null; }
     })
     .filter((m) => m !== null);
 
-  const highlightedSet = new Set(highlightedMidis);
-
-  // Notas actualmente siendo tocadas por el usuario (click)
   const [playedNotes, setPlayedNotes] = useState(new Set());
 
   const onPlayNoteInput = useCallback((midiNumber) => {
@@ -162,26 +197,37 @@ const RealisticKeyboard = ({ highlightedNotes = [], onAudioError }) => {
     });
   }, []);
 
-  // Combinar notas resaltadas + notas tocadas -> activeNotes para react-piano
   const activeNotes = [
     ...new Set([...highlightedMidis, ...Array.from(playedNotes)]),
   ];
 
-  // react-piano requiere width en pixeles. Si el contenedor aun no se ha
-  // medido, usar un minimo para que las teclas no colapsen a 0.
   const pianoWidth = containerWidth > 0 ? containerWidth : 900;
 
   return (
-    <div className="realistic-keyboard-container" ref={containerRef}>
+    <Box 
+      ref={containerRef} 
+      sx={{ 
+        width: '100%', 
+        display: 'flex', 
+        justifyContent: 'center', 
+        padding: '0.5rem 0 1rem', 
+        overflowX: 'auto', 
+        overflowY: 'hidden',
+        WebkitOverflowScrolling: 'touch'
+      }}
+    >
       <SoundfontProvider
         instrumentName="acoustic_grand_piano"
         onAudioError={onAudioError}
-        render={({ isLoading, playNote: sfPlayNote, stopNote: sfStopNote, stopAllNotes: sfStopAllNotes }) => (
-          <div className="realistic-piano-wrapper">
+        render={({ isLoading, playNote: sfPlayNote, stopNote: sfStopNote }) => (
+          <PianoWrapper>
             {isLoading && (
-              <p className="realistic-keyboard-loading">
-                Cargando sonido de piano...
-              </p>
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 4, gap: 2 }}>
+                <CircularProgress size={24} />
+                <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+                  Cargando sonido de piano...
+                </Typography>
+              </Box>
             )}
             <RPiano
               noteRange={{ first: firstNote, last: lastNote }}
@@ -193,10 +239,10 @@ const RealisticKeyboard = ({ highlightedNotes = [], onAudioError }) => {
               keyWidthToHeight={0.33}
               width={pianoWidth}
             />
-          </div>
+          </PianoWrapper>
         )}
       />
-    </div>
+    </Box>
   );
 };
 

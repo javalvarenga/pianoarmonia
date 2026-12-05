@@ -1,7 +1,13 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collections } from '../data/collections.js';
-import './HeaderSearch.css';
+import { 
+  TextField, 
+  Autocomplete, 
+  Box, 
+  Typography 
+} from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
 
 // Mapeo de nota (notación inglesa) a la etiqueta en español usada en las rutas
 const NOTE_TO_ROUTE = {
@@ -14,24 +20,15 @@ const NOTE_TO_ROUTE = {
   b: 'si',
 };
 
-/**
- * Componente HeaderSearch: input de búsqueda en el header que permite
- * filtrar las colecciones definidas en src/data/collections.js y navegar
- * directamente a la colección seleccionada.
- */
 const HeaderSearch = () => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const containerRef = useRef(null);
   const navigate = useNavigate();
 
-  // Filtra colecciones por nombre o descripción (insensible a mayúsculas)
   useEffect(() => {
     const normalizedQuery = query.trim().toLowerCase();
     if (normalizedQuery === '') {
       setResults([]);
-      setIsDropdownOpen(false);
       return;
     }
 
@@ -47,22 +44,9 @@ const HeaderSearch = () => {
     });
 
     setResults(filtered.slice(0, 12));
-    setIsDropdownOpen(true);
   }, [query]);
 
-  // Cierra el dropdown al hacer clic fuera del componente
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
-        setIsDropdownOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   const buildRoute = (collection) => {
-    // El id tiene la forma "c-major" => nota="c", mode="major"
     const [noteKey, ...modeParts] = collection.id.split('-');
     const routeNote = NOTE_TO_ROUTE[noteKey];
     const mode = modeParts.join('-');
@@ -74,56 +58,52 @@ const HeaderSearch = () => {
     const route = buildRoute(collection);
     if (route) {
       setQuery('');
-      setIsDropdownOpen(false);
       navigate(route);
     }
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    // Si hay un único resultado, navega directamente a él
-    if (results.length === 1) {
-      handleSelect(results[0]);
-    }
-  };
-
   return (
-    <div className="header-search" ref={containerRef}>
-      <form className="header-search-form" onSubmit={handleSubmit}>
-        <input
-          type="search"
-          className="header-search-input"
+    <Autocomplete
+      sx={{ width: { xs: '100%', sm: 300 }, maxWidth: 500 }}
+      options={results}
+      getOptionLabel={(option) => option.name}
+      onInputChange={(event, newInputValue) => {
+        setQuery(newInputValue);
+      }}
+      onChange={(event, newValue) => {
+        if (newValue) handleSelect(newValue);
+      }}
+      renderInput={(params) => (
+        <TextField
+          {...params}
           placeholder="Buscar colección..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Buscar colecciones"
-          autoComplete="off"
+          variant="outlined"
+          size="small"
+          InputProps={{
+            ...params.InputProps,
+            startAdornment: (
+              <Box sx={{ display: 'flex', alignItems: 'center', mr: 1 }}>
+                <SearchIcon fontSize="small" />
+              </Box>
+            ),
+          }}
+          sx={{ 
+            '& .MuiOutlinedInput-root': { 
+              borderRadius: 2,
+              backgroundColor: 'rgba(0,0,0,0.02)' 
+            } 
+          }}
         />
-      </form>
-      {isDropdownOpen && results.length > 0 && (
-        <ul className="header-search-results">
-          {results.map(collection => (
-            <li
-              key={collection.id}
-              className="header-search-result-item"
-              onClick={() => handleSelect(collection)}
-            >
-              <span className="header-search-result-name">{collection.name}</span>
-              {collection.description && (
-                <span className="header-search-result-desc">{collection.description}</span>
-              )}
-            </li>
-          ))}
-        </ul>
       )}
-      {isDropdownOpen && query.trim() !== '' && results.length === 0 && (
-        <ul className="header-search-results">
-          <li className="header-search-result-empty">
-            No se encontraron colecciones.
-          </li>
-        </ul>
+      renderOption={(props, option) => (
+        <Box component="li" {...props} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', py: 1 }}>
+          <Typography variant="body1" sx={{ fontWeight: 500 }}>{option.name}</Typography>
+          {option.description && (
+            <Typography variant="caption" color="text.secondary">{option.description}</Typography>
+          )}
+        </Box>
       )}
-    </div>
+    />
   );
 };
 
