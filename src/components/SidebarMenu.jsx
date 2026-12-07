@@ -58,6 +58,7 @@ const SidebarMenu = ({ isOpen, toggleMenu }) => {
         borderRight: '1px solid', 
         borderColor: 'divider',
         bgcolor: 'background.paper',
+        backdropFilter: 'blur(10px)',
         position: 'sticky',
         top: 0,
         left: 0,
