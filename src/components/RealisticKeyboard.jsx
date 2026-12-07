@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Piano as RPiano, MidiNumbers } from 'react-piano';
 import 'react-piano/dist/styles.css';
-import Soundfont from 'soundfont-player';
 import { Box, Typography, CircularProgress } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
@@ -79,67 +78,13 @@ const SoundfontProvider = ({
   onAudioError,
   render,
 }) => {
-  const [instrument, setInstrument] = useState(null);
-  const audioContextRef = useRef(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) {
-      const msg = 'AudioContext no disponible en este navegador';
-      onAudioError?.(msg);
-      return;
-    }
-
-    if (!audioContextRef.current) {
-      audioContextRef.current = new AC();
-    }
-    const ac = audioContextRef.current;
-
-    Soundfont.instrument(ac, instrumentName)
-      .then((inst) => {
-        if (!cancelled) setInstrument(inst);
-      })
-      .catch((err) => {
-        onAudioError?.(`No se pudo cargar el soundfont "${instrumentName}"`, err);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [instrumentName, onAudioError]);
-
-  const playNote = useCallback(
-    (midiNumber) => {
-      if (audioContextRef.current?.state === 'suspended') {
-        audioContextRef.current.resume();
-      }
-      if (instrument) {
-        try {
-          instrument.play(midiNumber);
-        } catch (err) {
-          onAudioError?.(`Error al reproducir nota MIDI ${midiNumber}`, err);
-        }
-      } else {
-        onAudioError?.(`Intento de reproducción sin instrumento cargado (MIDI ${midiNumber})`);
-      }
-    },
-    [instrument, onAudioError],
-  );
-
-  const stopNote = useCallback(
-    (midiNumber) => {
-      if (instrument) instrument.stop(midiNumber);
-    },
-    [instrument],
-  );
-
-  const stopAllNotes = useCallback(() => {
-    if (instrument) instrument.stop();
-  }, [instrument]);
+  // Audio disabled as per requirements
+  const playNote = useCallback(() => {}, []);
+  const stopNote = useCallback(() => {}, []);
+  const stopAllNotes = useCallback(() => {}, []);
 
   return render({
-    isLoading: !instrument,
+    isLoading: false,
     playNote,
     stopNote,
     stopAllNotes,

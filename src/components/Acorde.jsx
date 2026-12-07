@@ -1,5 +1,4 @@
 import React, { useRef } from 'react';
-import * as Tone from 'tone';
 import { normalizeNote } from '../utils/scaleGenerator.ts';
 import { logError } from '../utils/logger';
 import { Box, Typography, Button, Stack } from '@mui/material';
@@ -25,37 +24,7 @@ const Acorde = ({ chordDetails, chordColor }) => {
   const synthRef = useRef(null);
 
   const playChord = async () => {
-    try {
-      if (!synthRef.current) {
-        synthRef.current = new Tone.PolySynth(Tone.Synth).toDestination();
-      }
-      await Tone.start();
-      const synth = synthRef.current;
-      const rawNotes = chordDetails.notes || [];
-      if (rawNotes.length === 0) {
-        logError('[Acorde] Sin notas para reproducir', { chord: chordDetails });
-        return;
-      }
-      const rootNote = (chordDetails.tonic ||
-        (chordDetails.symbol || '').match(/^([A-G][#b]?)/)?.[1] ||
-        rawNotes[0]
-      );
-      const notes = notesWithOctaves(rawNotes, rootNote, 4);
-      if (notes.length > 0) {
-        synth.triggerAttackRelease(notes, '2n');
-      } else {
-        logError('[Acorde] No se pudieron calcular notas con octava', {
-          rawNotes,
-          rootNote,
-          chord: chordDetails,
-        });
-      }
-    } catch (err) {
-      logError('[Acorde] Fallo al reproducir el acorde', {
-        chord: chordDetails,
-        error: err?.message ?? String(err),
-      });
-    }
+    // Audio disabled as per requirements
   };
 
   return (
