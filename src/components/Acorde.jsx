@@ -3,7 +3,7 @@ import * as Tone from 'tone';
 import { normalizeNote } from '../utils/scaleGenerator.ts';
 import { logError } from '../utils/logger';
 import { Box, Typography, Button, Stack } from '@mui/material';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+
 
 const NOTE_ORDER = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
@@ -68,22 +68,6 @@ const Acorde = ({ chordDetails, chordColor }) => {
           <strong>Notas:</strong> {chordDetails.notes.join(', ')}
         </Typography>
       </Stack>
-      <Button 
-        variant="contained" 
-        color="inherit"
-        onClick={playChord}
-        startIcon={<PlayArrowIcon />}
-        sx={{ 
-          minWidth: 'auto', 
-          borderRadius: '50%', 
-          p: 1,
-          bgcolor: 'action.hover',
-          '&:hover': { bgcolor: 'action.selected' }
-        }}
-        aria-label={`Reproducir acorde ${chordDetails.name || chordDetails.symbol}`}
-      >
-        <PlayArrowIcon />
-      </Button>
     </Box>
   );
 };
