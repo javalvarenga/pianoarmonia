@@ -61,12 +61,12 @@ const NoteButton = () => {
     <Fab
       color="primary"
       aria-label="Reproducir nota de piano C4"
-      onClick={playNote}
       sx={{
         position: 'fixed',
         bottom: 24,
         right: 24,
         zIndex: 1100,
+        display: 'none'
       }}
     >
       <MusicNoteIcon />

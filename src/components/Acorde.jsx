@@ -71,14 +71,15 @@ const Acorde = ({ chordDetails, chordColor }) => {
       <Button 
         variant="contained" 
         color="inherit"
-        onClick={playChord}
+        onClick={() => {}}
         startIcon={<PlayArrowIcon />}
         sx={{ 
           minWidth: 'auto', 
           borderRadius: '50%', 
           p: 1,
           bgcolor: 'action.hover',
-          '&:hover': { bgcolor: 'action.selected' }
+          '&:hover': { bgcolor: 'action.selected' },
+          display: 'none'
         }}
         aria-label={`Reproducir acorde ${chordDetails.name || chordDetails.symbol}`}
       >
