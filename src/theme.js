@@ -3,24 +3,24 @@ import { createTheme } from '@mui/material/styles';
 export const theme = createTheme({
   palette: {
     primary: {
-      main: '#a2d2ff', // Pastel Blue
+      main: '#8ebae5', // A more sophisticated muted blue
     },
     secondary: {
-      main: '#ffafcc', // Pastel Pink
+      main: '#f2a6c2', // A more elegant muted pink
     },
     background: {
-      default: '#fdfcf0', // Creamy white
-      paper: '#ffffff',
+      default: '#f8f9fa', // Soft off-white
+      paper: 'rgba(255, 255, 255, 0.7)', // Glass effect base
     },
     text: {
-      primary: '#4a4a4a',
-      secondary: '#7a7a7a',
+      primary: '#2d3436',
+      secondary: '#636e72',
     },
   },
   typography: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
     h6: {
-      fontWeight: 500,
+      fontWeight: 600,
     },
   },
   components: {
@@ -28,14 +28,18 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           textTransform: 'none',
-          borderRadius: 8,
+          borderRadius: 12,
+          backdropFilter: 'blur(4px)',
         },
       },
     },
     MuiPaper: {
       styleOverrides: {
         root: {
-          boxShadow: '0px 2px 10px rgba(0,0,0,0.05)',
+          backdropFilter: 'blur(12px)',
+          backgroundColor: 'rgba(255, 255, 255, 0.6)',
+          boxShadow: '0px 8px 32px rgba(0,0,0,0.08)',
+          border: '1px solid rgba(255, 255, 255, 0.3)',
         },
       },
     },
