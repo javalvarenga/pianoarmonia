@@ -1,7 +1,6 @@
-import React, { useMemo, useCallback } from 'react';
+import React, { useMemo } from 'react';
 import { Chord } from '@tonaljs/tonal';
 import { normalizeNote } from '../utils/scaleGenerator.ts';
-import { logError } from '../utils/logger';
 import { Box, Typography } from '@mui/material';
 import RealisticKeyboard from './RealisticKeyboard.jsx';
 
@@ -44,13 +43,6 @@ const Piano = ({ scale, chord, notas = [], scaleNotes = [] }) => {
     return [...new Set([...fromScale, ...fromChord, ...normalizedNotas])];
   }, [chordNotes, rootNote, notas, scaleNotes, scaleRoot]);
 
-  const handleAudioError = useCallback(
-    (message, details) => {
-      logError(`[Piano] ${message}`, details);
-    },
-    [],
-  );
-
   return (
     <Box 
       sx={{ 
@@ -87,7 +79,7 @@ const Piano = ({ scale, chord, notas = [], scaleNotes = [] }) => {
           minWidth: 0 
         }}
       >
-        <RealisticKeyboard highlightedNotes={highlighted} onAudioError={handleAudioError} />
+        <RealisticKeyboard highlightedNotes={highlighted} />
       </Box>
     </Box>
   );
