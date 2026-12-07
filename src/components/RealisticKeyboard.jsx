@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Piano as RPiano, MidiNumbers } from 'react-piano';
 import 'react-piano/dist/styles.css';
 import Soundfont from 'soundfont-player';
-import { Box, Typography, CircularProgress } from '@mui/material';
+import { Box, Typography, CircularProgress, Alert } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 /**
@@ -80,6 +80,7 @@ const SoundfontProvider = ({
   render,
 }) => {
   const [instrument, setInstrument] = useState(null);
+  const [error, setError] = useState(null);
   const audioContextRef = useRef(null);
 
   useEffect(() => {
@@ -87,6 +88,7 @@ const SoundfontProvider = ({
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) {
       const msg = 'AudioContext no disponible en este navegador';
+      setError(msg);
       onAudioError?.(msg);
       return;
     }
@@ -98,10 +100,15 @@ const SoundfontProvider = ({
 
     Soundfont.instrument(ac, instrumentName)
       .then((inst) => {
-        if (!cancelled) setInstrument(inst);
+        if (!cancelled) {
+          setInstrument(inst);
+          setError(null);
+        }
       })
       .catch((err) => {
-        onAudioError?.(`No se pudo cargar el soundfont "${instrumentName}"`, err);
+        const msg = `No se pudo cargar el soundfont "${instrumentName}"`;
+        if (!cancelled) setError(msg);
+        onAudioError?.(msg, err);
       });
 
     return () => {
@@ -139,7 +146,8 @@ const SoundfontProvider = ({
   }, [instrument]);
 
   return render({
-    isLoading: !instrument,
+    isLoading: !instrument && !error,
+    error,
     playNote,
     stopNote,
     stopAllNotes,
@@ -219,8 +227,15 @@ const RealisticKeyboard = ({ highlightedNotes = [], onAudioError }) => {
       <SoundfontProvider
         instrumentName="acoustic_grand_piano"
         onAudioError={onAudioError}
-        render={({ isLoading, playNote: sfPlayNote, stopNote: sfStopNote }) => (
+        render={({ isLoading, error, playNote: sfPlayNote, stopNote: sfStopNote }) => (
           <PianoWrapper>
+            {error && (
+              <Box sx={{ width: '100%', mb: 2, display: 'flex', justifyContent: 'center' }}>
+                <Alert severity="error" sx={{ width: 'auto' }}>
+                  {error}
+                </Alert>
+              </Box>
+            )}
             {isLoading && (
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 4, gap: 2 }}>
                 <CircularProgress size={24} />
