@@ -10,7 +10,6 @@ import {
 } from '@mui/material';
 import { Outlet } from 'react-router-dom';
 import HeaderSearch from './HeaderSearch.jsx';
-import NoteButton from './NoteButton.jsx';
 import { theme } from '../theme';
 
 const Layout = () => {
@@ -20,10 +19,11 @@ const Layout = () => {
       <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
         <AppBar position="fixed" sx={{ 
           zIndex: (theme) => theme.zIndex.drawer + 1, 
-          backgroundColor: '#fff', 
+          backgroundColor: 'rgba(255, 255, 255, 0.7)', 
+          backdropFilter: 'blur(10px)',
           color: 'text.primary', 
           boxShadow: '0px 2px 4px rgba(0,0,0,0.05)',
-          borderBottom: '1px solid #eee'
+          borderBottom: '1px solid rgba(0,0,0,0.1)'
         }}>
           <Toolbar sx={{ justifyContent: 'center', gap: 2 }}>
             <Typography variant="h6" noWrap component="div" sx={{ fontWeight: 600 }}>
@@ -38,8 +38,6 @@ const Layout = () => {
             <Outlet />
           </Container>
         </Box>
-        
-        <NoteButton />
       </Box>
     </ThemeProvider>
   );

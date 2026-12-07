@@ -126,7 +126,7 @@ function buildKeys(chordNotes, color) {
   return keys;
 }
 
-function PianoRow({ chordName, chordNotes, color, onNotePress, activeNotes }) {
+function PianoRow({ chordName, chordNotes, color, activeNotes }) {
   const keys = buildKeys(chordNotes, color);
 
   return (
@@ -160,10 +160,8 @@ function PianoRow({ chordName, chordNotes, color, onNotePress, activeNotes }) {
                   : undefined,
                 transform: isActive ? 'translateY(4px)' : undefined,
               }}
-              onMouseDown={() => onNotePress && onNotePress(key.note)}
               onTouchStart={(e) => {
                 e.preventDefault();
-                onNotePress && onNotePress(key.note);
               }}
             >
               {key.label && (
@@ -189,7 +187,6 @@ function PianoRow({ chordName, chordNotes, color, onNotePress, activeNotes }) {
 
 export default function RetroKeyboard({
   chords = [],
-  onNotePress,
   activeNotes,
 }) {
   const [activeSet, setActiveSet] = useState(activeNotes || new Set());
@@ -208,7 +205,6 @@ export default function RetroKeyboard({
               chordName={chord.name}
               chordNotes={chord.notes || []}
               color={CHORD_COLORS[index % CHORD_COLORS.length]}
-              onNotePress={onNotePress}
               activeNotes={activeSet}
             />
           ))}
@@ -223,7 +219,6 @@ export default function RetroKeyboard({
         chordName=""
         chordNotes={[]}
         color="#5b9bd5"
-        onNotePress={onNotePress}
         activeNotes={activeSet}
       />
     </Box>
