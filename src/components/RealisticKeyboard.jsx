@@ -1,14 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Piano as RPiano, MidiNumbers } from 'react-piano';
 import 'react-piano/dist/styles.css';
-import Soundfont from 'soundfont-player';
-import { Box, Typography, CircularProgress } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
-/**
- * Styled components para sobrescribir los estilos de react-piano sin usar CSS externo.
- * Utilizamos el nesting de Emotion/MUI para alcanzar las clases internas de la librería.
- */
 const PianoWrapper = styled(Box)(({ theme }) => ({
   width: '100%',
   display: 'flex',
@@ -58,9 +53,6 @@ const PianoWrapper = styled(Box)(({ theme }) => ({
     borderColor: '#8a5810 !important',
     boxShadow: '0 0 14px #f0a040, 0 0 28px rgba(212, 136, 42, 0.3), inset 0 0 8px rgba(255, 200, 80, 0.4), 0 3px 0 #6a4a18, 0 5px 8px rgba(0, 0, 0, 0.4) !important',
     transform: 'translateY(2px)',
-    '&:hover': {
-      background: 'linear-gradient(180deg, #ffe8c8 0%, #f5c870 40%, #d4882a 70%, #b87020 100%) !important',
-    },
   },
 
   '& .react-piano__key--active.react-piano__key--accidental': {
@@ -68,83 +60,8 @@ const PianoWrapper = styled(Box)(({ theme }) => ({
     borderColor: '#5a3808 !important',
     boxShadow: '0 0 16px #f0a040, 0 0 32px rgba(212, 136, 42, 0.35), inset 0 0 6px rgba(255, 200, 80, 0.3), 0 4px 0 #4a3008, 0 6px 10px rgba(0, 0, 0, 0.5) !important',
     transform: 'translateY(2px)',
-    '&:hover': {
-      background: 'linear-gradient(180deg, #9a6818 0%, #c87828 15%, #d4882a 40%, #a06018 80%, #6a4008 100%) !important',
-    },
   },
 }));
-
-const SoundfontProvider = ({
-  instrumentName = 'acoustic_grand_piano',
-  onAudioError,
-  render,
-}) => {
-  const [instrument, setInstrument] = useState(null);
-  const audioContextRef = useRef(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) {
-      const msg = 'AudioContext no disponible en este navegador';
-      onAudioError?.(msg);
-      return;
-    }
-
-    if (!audioContextRef.current) {
-      audioContextRef.current = new AC();
-    }
-    const ac = audioContextRef.current;
-
-    Soundfont.instrument(ac, instrumentName)
-      .then((inst) => {
-        if (!cancelled) setInstrument(inst);
-      })
-      .catch((err) => {
-        onAudioError?.(`No se pudo cargar el soundfont "${instrumentName}"`, err);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [instrumentName, onAudioError]);
-
-  const playNote = useCallback(
-    (midiNumber) => {
-      if (audioContextRef.current?.state === 'suspended') {
-        audioContextRef.current.resume();
-      }
-      if (instrument) {
-        try {
-          instrument.play(midiNumber);
-        } catch (err) {
-          onAudioError?.(`Error al reproducir nota MIDI ${midiNumber}`, err);
-        }
-      } else {
-        onAudioError?.(`Intento de reproducción sin instrumento cargado (MIDI ${midiNumber})`);
-      }
-    },
-    [instrument, onAudioError],
-  );
-
-  const stopNote = useCallback(
-    (midiNumber) => {
-      if (instrument) instrument.stop(midiNumber);
-    },
-    [instrument],
-  );
-
-  const stopAllNotes = useCallback(() => {
-    if (instrument) instrument.stop();
-  }, [instrument]);
-
-  return render({
-    isLoading: !instrument,
-    playNote,
-    stopNote,
-    stopAllNotes,
-  });
-};
 
 function useContainerWidth() {
   const ref = useRef(null);
@@ -168,7 +85,7 @@ function useContainerWidth() {
   return [ref, width];
 }
 
-const RealisticKeyboard = ({ highlightedNotes = [], onAudioError }) => {
+const RealisticKeyboard = ({ highlightedNotes = [] }) => {
   const firstNote = MidiNumbers.fromNote('C4');
   const lastNote = MidiNumbers.fromNote('B5');
   const [containerRef, containerWidth] = useContainerWidth();
@@ -178,28 +95,6 @@ const RealisticKeyboard = ({ highlightedNotes = [], onAudioError }) => {
       try { return MidiNumbers.fromNote(n); } catch (e) { return null; }
     })
     .filter((m) => m !== null);
-
-  const [playedNotes, setPlayedNotes] = useState(new Set());
-
-  const onPlayNoteInput = useCallback((midiNumber) => {
-    setPlayedNotes((prev) => {
-      const next = new Set(prev);
-      next.add(midiNumber);
-      return next;
-    });
-  }, []);
-
-  const onStopNoteInput = useCallback((midiNumber) => {
-    setPlayedNotes((prev) => {
-      const next = new Set(prev);
-      next.delete(midiNumber);
-      return next;
-    });
-  }, []);
-
-  const activeNotes = [
-    ...new Set([...highlightedMidis, ...Array.from(playedNotes)]),
-  ];
 
   const pianoWidth = containerWidth > 0 ? containerWidth : 900;
 
@@ -216,32 +111,16 @@ const RealisticKeyboard = ({ highlightedNotes = [], onAudioError }) => {
         WebkitOverflowScrolling: 'touch'
       }}
     >
-      <SoundfontProvider
-        instrumentName="acoustic_grand_piano"
-        onAudioError={onAudioError}
-        render={({ isLoading, playNote: sfPlayNote, stopNote: sfStopNote }) => (
-          <PianoWrapper>
-            {isLoading && (
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 4, gap: 2 }}>
-                <CircularProgress size={24} />
-                <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
-                  Cargando sonido de piano...
-                </Typography>
-              </Box>
-            )}
-            <RPiano
-              noteRange={{ first: firstNote, last: lastNote }}
-              activeNotes={activeNotes}
-              playNote={sfPlayNote}
-              stopNote={sfStopNote}
-              onPlayNoteInput={onPlayNoteInput}
-              onStopNoteInput={onStopNoteInput}
-              keyWidthToHeight={0.33}
-              width={pianoWidth}
-            />
-          </PianoWrapper>
-        )}
-      />
+      <PianoWrapper>
+        <RPiano
+          noteRange={{ first: firstNote, last: lastNote }}
+          activeNotes={highlightedMidis}
+          onPlayNoteInput={() => {}} 
+          onStopNoteInput={() => {}}
+          keyWidthToHeight={0.33}
+          width={pianoWidth}
+        />
+      </PianoWrapper>
     </Box>
   );
 };
