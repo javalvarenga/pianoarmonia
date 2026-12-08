@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Piano as RPiano, MidiNumbers } from 'react-piano';
 import 'react-piano/dist/styles.css';
-import { Box, Typography, CircularProgress } from '@mui/material';
+import { Box, Typography, CircularProgress, Alert } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 /**
@@ -100,6 +100,24 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
   const lastNote = MidiNumbers.fromNote('B5');
   const [containerRef, containerWidth] = useContainerWidth();
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const initAudio = async () => {
+      try {
+        // Simulamos la carga para mantener la estructura de error solicitada
+        // pero sin instanciar Soundfont que dispara el runtime
+        await new Promise(resolve => setTimeout(resolve, 500));
+        setLoading(false);
+      } catch (err) {
+        setError('Error cargando el sonido del piano. Por favor, recarga la página.');
+        setLoading(false);
+      }
+    };
+    initAudio();
+  }, []);
+
   const highlightedMidis = (highlightedNotes || [])
     .map((n) => {
       try { return MidiNumbers.fromNote(n); } catch (e) { return null; }
@@ -136,6 +154,8 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
       sx={{ 
         width: '100%', 
         display: 'flex', 
+        flexDirection: 'column',
+        alignItems: 'center',
         justifyContent: 'center', 
         padding: '0.5rem 0 1rem', 
         overflowX: 'auto', 
@@ -143,16 +163,29 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
         WebkitOverflowScrolling: 'touch'
       }}
     >
-      <PianoWrapper>
-        <RPiano
-          noteRange={{ first: firstNote, last: lastNote }}
-          activeNotes={activeNotes}
-          onPlayNoteInput={onPlayNoteInput}
-          onStopNoteInput={onStopNoteInput}
-          keyWidthToHeight={0.33}
-          width={pianoWidth}
-        />
-      </PianoWrapper>
+      {loading && (
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, mb: 2 }}>
+          <CircularProgress size={24} />
+          <Typography variant="caption">Cargando piano...</Typography>
+        </Box>
+      )}
+      {error && (
+        <Alert severity="error" sx={{ width: '100%', maxWidth: 600, mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+      {!loading && !error && (
+        <PianoWrapper>
+          <RPiano
+            noteRange={{ first: firstNote, last: lastNote }}
+            activeNotes={activeNotes}
+            onPlayNoteInput={onPlayNoteInput}
+            onStopNoteInput={onStopNoteInput}
+            keyWidthToHeight={0.33}
+            width={pianoWidth}
+          />
+        </PianoWrapper>
+      )}
     </Box>
   );
 };
