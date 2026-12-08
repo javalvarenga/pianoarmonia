@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Piano as RPiano, MidiNumbers } from 'react-piano';
 import 'react-piano/dist/styles.css';
-import { Box, Typography, CircularProgress } from '@mui/material';
+import { Box, Typography, CircularProgress, Alert } from '@mui/material';
 import { styled } from '@mui/material/styles';
+import Soundfont from 'soundfont-player';
 
 /**
  * Styled components para sobrescribir los estilos de react-piano sin usar CSS externo.
@@ -100,6 +101,30 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
   const lastNote = MidiNumbers.fromNote('B5');
   const [containerRef, containerWidth] = useContainerWidth();
 
+  const [audioContext, setAudioContext] = useState(null);
+  const [instrument, setInstrument] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+
+  useEffect(() => {
+    const loadSoundfont = async () => {
+      try {
+        const context = new (window.AudioContext || window.webkitAudioContext)();
+        const inst = await Soundfont.instrument(context, 'acoustic_grand_piano');
+        setAudioContext(context);
+        setInstrument(inst);
+        setLoadError(null);
+      } catch (err) {
+        console.error('Soundfont load error:', err);
+        setLoadError('Error al cargar el sonido del piano. Por favor, recarga la página.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadSoundfont();
+  }, []);
+
   const highlightedMidis = (highlightedNotes || [])
     .map((n) => {
       try { return MidiNumbers.fromNote(n); } catch (e) { return null; }
@@ -114,7 +139,11 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
       next.add(midiNumber);
       return next;
     });
-  }, []);
+
+    if (instrument) {
+      instrument.play(midiNumber);
+    }
+  }, [instrument]);
 
   const onStopNoteInput = useCallback((midiNumber) => {
     setPlayedNotes((prev) => {
@@ -136,6 +165,8 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
       sx={{ 
         width: '100%', 
         display: 'flex', 
+        flexDirection: 'column',
+        alignItems: 'center',
         justifyContent: 'center', 
         padding: '0.5rem 0 1rem', 
         overflowX: 'auto', 
@@ -143,16 +174,31 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
         WebkitOverflowScrolling: 'touch'
       }}
     >
-      <PianoWrapper>
-        <RPiano
-          noteRange={{ first: firstNote, last: lastNote }}
-          activeNotes={activeNotes}
-          onPlayNoteInput={onPlayNoteInput}
-          onStopNoteInput={onStopNoteInput}
-          keyWidthToHeight={0.33}
-          width={pianoWidth}
-        />
-      </PianoWrapper>
+      {isLoading && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+          <CircularProgress size={24} />
+          <Typography variant="body2">Cargando sonidos...</Typography>
+        </Box>
+      )}
+
+      {loadError && (
+        <Alert severity="error" sx={{ mb: 2, width: '100%', maxWidth: 600 }}>
+          {loadError}
+        </Alert>
+      )}
+
+      {!isLoading && !loadError && (
+        <PianoWrapper>
+          <RPiano
+            noteRange={{ first: firstNote, last: lastNote }}
+            activeNotes={activeNotes}
+            onPlayNoteInput={onPlayNoteInput}
+            onStopNoteInput={onStopNoteInput}
+            keyWidthToHeight={0.33}
+            width={pianoWidth}
+          />
+        </PianoWrapper>
+      )}
     </Box>
   );
 };
