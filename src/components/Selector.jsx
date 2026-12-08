@@ -9,7 +9,8 @@ const Selector = () => {
         <Select
           labelId="selector-label"
           id="selector"
-          label="Selector"
+          label="Selector de acordes"
+          aria-label="Selector de acordes"
           defaultValue="option1"
         >
           <MenuItem value="option1">Opción 1</MenuItem>
