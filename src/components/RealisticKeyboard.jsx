@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Piano as RPiano, MidiNumbers } from 'react-piano';
 import 'react-piano/dist/styles.css';
-import { Box, Typography, CircularProgress } from '@mui/material';
+import { Box, Typography, CircularProgress, Alert } from '@mui/material';
 import { styled } from '@mui/material/styles';
+import Soundfont from 'soundfont-player';
 
 /**
  * Styled components para sobrescribir los estilos de react-piano sin usar CSS externo.
@@ -99,6 +100,29 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
   const firstNote = MidiNumbers.fromNote('C4');
   const lastNote = MidiNumbers.fromNote('B5');
   const [containerRef, containerWidth] = useContainerWidth();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const [instrument, setInstrument] = useState(null);
+
+  useEffect(() => {
+    const loadSoundfont = async () => {
+      try {
+        const piano = await Soundfont.instrument({
+          oscar: {
+            url: 'https://gleitz.github.io/midi-js-soundfonts/MusyngKite/acoustic_grand_piano-mp3.js',
+          },
+        });
+        setInstrument(piano);
+        setLoading(false);
+      } catch (err) {
+        console.error('Soundfont load error:', err);
+        setError('No se pudo cargar el sonido del piano. Por favor, recarga la página.');
+        setLoading(false);
+      }
+    };
+    loadSoundfont();
+  }, []);
 
   const highlightedMidis = (highlightedNotes || [])
     .map((n) => {
@@ -129,6 +153,25 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
   ];
 
   const pianoWidth = containerWidth > 0 ? containerWidth : 900;
+
+  if (loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
+        <CircularProgress />
+        <Typography sx={{ ml: 2 }}>Cargando sonidos...</Typography>
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', padding: '2rem 0' }}>
+        <Alert severity="error" sx={{ width: '100%', maxWidth: 600 }}>
+          {error}
+        </Alert>
+      </Box>
+    );
+  }
 
   return (
     <Box 
