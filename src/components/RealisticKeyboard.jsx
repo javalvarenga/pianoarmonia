@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Piano as RPiano, MidiNumbers } from 'react-piano';
 import 'react-piano/dist/styles.css';
 import Soundfont from 'soundfont-player';
-import { Box, Typography, CircularProgress } from '@mui/material';
+import { Box, Typography, CircularProgress, Alert } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 /**
@@ -172,6 +172,7 @@ const RealisticKeyboard = ({ highlightedNotes = [], onAudioError }) => {
   const firstNote = MidiNumbers.fromNote('C4');
   const lastNote = MidiNumbers.fromNote('B5');
   const [containerRef, containerWidth] = useContainerWidth();
+  const [audioError, setAudioError] = useState(null);
 
   const highlightedMidis = (highlightedNotes || [])
     .map((n) => {
@@ -181,7 +182,13 @@ const RealisticKeyboard = ({ highlightedNotes = [], onAudioError }) => {
 
   const [playedNotes, setPlayedNotes] = useState(new Set());
 
+  const handleAudioError = useCallback((msg, err) => {
+    setAudioError(msg);
+    onAudioError?.(msg, err);
+  }, [onAudioError]);
+
   const onPlayNoteInput = useCallback((midiNumber) => {
+
     setPlayedNotes((prev) => {
       const next = new Set(prev);
       next.add(midiNumber);
@@ -218,9 +225,14 @@ const RealisticKeyboard = ({ highlightedNotes = [], onAudioError }) => {
     >
       <SoundfontProvider
         instrumentName="acoustic_grand_piano"
-        onAudioError={onAudioError}
+        onAudioError={handleAudioError}
         render={({ isLoading, playNote: sfPlayNote, stopNote: sfStopNote }) => (
           <PianoWrapper>
+            {audioError && (
+              <Alert severity="error" sx={{ mb: 2, width: '90%', maxWidth: 600 }}>
+                {audioError}
+              </Alert>
+            )}
             {isLoading && (
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 4, gap: 2 }}>
                 <CircularProgress size={24} />
