@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import * as Tone from 'tone';
 import { normalizeNote } from '../utils/scaleGenerator.ts';
 import { logError } from '../utils/logger';
@@ -22,39 +22,14 @@ function notesWithOctaves(chordNotes, rootNote, baseOctave = 4) {
 }
 
 const Acorde = ({ chordDetails, chordColor }) => {
-  const synthRef = useRef(null);
-
   const playChord = async () => {
     try {
-      if (!synthRef.current) {
-        synthRef.current = new Tone.PolySynth(Tone.Synth).toDestination();
-      }
       await Tone.start();
-      const synth = synthRef.current;
-      const rawNotes = chordDetails.notes || [];
-      if (rawNotes.length === 0) {
-        logError('[Acorde] Sin notas para reproducir', { chord: chordDetails });
-        return;
-      }
-      const rootNote = (chordDetails.tonic ||
-        (chordDetails.symbol || '').match(/^([A-G][#b]?)/)?.[1] ||
-        rawNotes[0]
-      );
-      const notes = notesWithOctaves(rawNotes, rootNote, 4);
-      if (notes.length > 0) {
-        synth.triggerAttackRelease(notes, '2n');
-      } else {
-        logError('[Acorde] No se pudieron calcular notas con octava', {
-          rawNotes,
-          rootNote,
-          chord: chordDetails,
-        });
-      }
+      const notes = notesWithOctaves(chordDetails.notes, chordDetails.root);
+      const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+      synth.triggerAttackRelease(notes, '4n');
     } catch (err) {
-      logError('[Acorde] Fallo al reproducir el acorde', {
-        chord: chordDetails,
-        error: err?.message ?? String(err),
-      });
+      logError('Error playing chord', err);
     }
   };
 
@@ -70,19 +45,18 @@ const Acorde = ({ chordDetails, chordColor }) => {
       </Stack>
       <Button 
         variant="contained" 
-        color="inherit"
+        size="small" 
+        startIcon={<PlayArrowIcon />} 
         onClick={playChord}
-        startIcon={<PlayArrowIcon />}
         sx={{ 
-          minWidth: 'auto', 
-          borderRadius: '50%', 
-          p: 1,
-          bgcolor: 'action.hover',
-          '&:hover': { bgcolor: 'action.selected' }
+          backgroundColor: chordColor, 
+          '&:hover': { backgroundColor: chordColor, filter: 'brightness(0.9)' },
+          textTransform: 'none',
+          minWidth: 'auto',
+          px: 1
         }}
-        aria-label={`Reproducir acorde ${chordDetails.name || chordDetails.symbol}`}
       >
-        <PlayArrowIcon />
+        Play
       </Button>
     </Box>
   );
