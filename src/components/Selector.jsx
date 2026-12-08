@@ -5,11 +5,11 @@ const Selector = () => {
   return (
     <Box sx={{ minWidth: 200 }}>
       <FormControl fullWidth>
-        <InputLabel id="selector-label">Selector</InputLabel>
+        <InputLabel id="chord-selector-label">Chord selector</InputLabel>
         <Select
-          labelId="selector-label"
-          id="selector"
-          label="Selector"
+          labelId="chord-selector-label"
+          id="chord-selector"
+          label="Chord selector"
           defaultValue="option1"
         >
           <MenuItem value="option1">Opción 1</MenuItem>
