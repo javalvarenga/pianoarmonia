@@ -20,10 +20,12 @@ const Layout = () => {
       <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
         <AppBar position="fixed" sx={{ 
           zIndex: (theme) => theme.zIndex.drawer + 1, 
-          backgroundColor: '#fff', 
+          backgroundColor: (theme) => `rgba(240, 242, 245, 0.7)`, 
           color: 'text.primary', 
           boxShadow: '0px 2px 4px rgba(0,0,0,0.05)',
-          borderBottom: '1px solid #eee'
+          borderBottom: '1px solid rgba(0,0,0,0.1)',
+          backdropFilter: 'blur(10px)',
+          webkitBackdropFilter: 'blur(10px)',
         }}>
           <Toolbar sx={{ justifyContent: 'center', gap: 2 }}>
             <Typography variant="h6" noWrap component="div" sx={{ fontWeight: 600 }}>
