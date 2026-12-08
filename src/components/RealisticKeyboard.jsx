@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Piano as RPiano, MidiNumbers } from 'react-piano';
 import 'react-piano/dist/styles.css';
-import Soundfont from 'soundfont-player';
 import { Box, Typography, CircularProgress } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
@@ -216,32 +215,16 @@ const RealisticKeyboard = ({ highlightedNotes = [], onAudioError }) => {
         WebkitOverflowScrolling: 'touch'
       }}
     >
-      <SoundfontProvider
-        instrumentName="acoustic_grand_piano"
-        onAudioError={onAudioError}
-        render={({ isLoading, playNote: sfPlayNote, stopNote: sfStopNote }) => (
-          <PianoWrapper>
-            {isLoading && (
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 4, gap: 2 }}>
-                <CircularProgress size={24} />
-                <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
-                  Cargando sonido de piano...
-                </Typography>
-              </Box>
-            )}
-            <RPiano
-              noteRange={{ first: firstNote, last: lastNote }}
-              activeNotes={activeNotes}
-              playNote={sfPlayNote}
-              stopNote={sfStopNote}
-              onPlayNoteInput={onPlayNoteInput}
-              onStopNoteInput={onStopNoteInput}
-              keyWidthToHeight={0.33}
-              width={pianoWidth}
-            />
-          </PianoWrapper>
-        )}
-      />
+      <PianoWrapper>
+        <RPiano
+          noteRange={{ first: firstNote, last: lastNote }}
+          activeNotes={activeNotes}
+          onPlayNoteInput={onPlayNoteInput}
+          onStopNoteInput={onStopNoteInput}
+          keyWidthToHeight={0.33}
+          width={pianoWidth}
+        />
+      </PianoWrapper>
     </Box>
   );
 };
