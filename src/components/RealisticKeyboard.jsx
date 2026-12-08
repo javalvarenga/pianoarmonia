@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Piano as RPiano, MidiNumbers } from 'react-piano';
 import 'react-piano/dist/styles.css';
-import { Box, Typography, CircularProgress } from '@mui/material';
+import { Box, Typography, CircularProgress, Alert } from '@mui/material';
 import { styled } from '@mui/material/styles';
+import Soundfont from 'soundfont-player';
 
 /**
  * Styled components para sobrescribir los estilos de react-piano sin usar CSS externo.
@@ -99,6 +100,28 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
   const firstNote = MidiNumbers.fromNote('C4');
   const lastNote = MidiNumbers.fromNote('B5');
   const [containerRef, containerWidth] = useContainerWidth();
+  const [audioContext, setAudioContext] = useState(null);
+  const [instrument, setInstrument] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const loadSoundfont = async () => {
+      try {
+        const context = new (window.AudioContext || window.webkitAudioContext)();
+        setAudioContext(context);
+        const inst = await Soundfont.instrument(context, 'acoustic_grand_piano');
+        setInstrument(inst);
+      } catch (err) {
+        console.error('Error loading soundfont:', err);
+        setError('No se pudo cargar el sonido del piano. Por favor, recarga la página.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadSoundfont();
+  }, []);
 
   const highlightedMidis = (highlightedNotes || [])
     .map((n) => {
@@ -109,12 +132,15 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
   const [playedNotes, setPlayedNotes] = useState(new Set());
 
   const onPlayNoteInput = useCallback((midiNumber) => {
+    if (instrument) {
+      instrument.play(midiNumber);
+    }
     setPlayedNotes((prev) => {
       const next = new Set(prev);
       next.add(midiNumber);
       return next;
     });
-  }, []);
+  }, [instrument]);
 
   const onStopNoteInput = useCallback((midiNumber) => {
     setPlayedNotes((prev) => {
@@ -140,9 +166,24 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
         padding: '0.5rem 0 1rem', 
         overflowX: 'auto', 
         overflowY: 'hidden',
-        WebkitOverflowScrolling: 'touch'
+        WebkitOverflowScrolling: 'touch',
+        flexDirection: 'column',
+        alignItems: 'center'
       }}
     >
+      {error && (
+        <Alert severity="error" sx={{ width: '100%', maxWidth: 600, mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+      
+      {loading && !error && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+          <CircularProgress size={24} />
+          <Typography variant="body2">Cargando sonidos...</Typography>
+        </Box>
+      )}
+
       <PianoWrapper>
         <RPiano
           noteRange={{ first: firstNote, last: lastNote }}
