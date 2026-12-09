@@ -10,7 +10,6 @@ import {
 } from '@mui/material';
 import { Outlet } from 'react-router-dom';
 import HeaderSearch from './HeaderSearch.jsx';
-import NoteButton from './NoteButton.jsx';
 import { theme } from '../theme';
 
 const Layout = () => {
@@ -39,7 +38,6 @@ const Layout = () => {
           </Container>
         </Box>
         
-        <NoteButton />
       </Box>
     </ThemeProvider>
   );

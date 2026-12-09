@@ -106,27 +106,7 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
     })
     .filter((m) => m !== null);
 
-  const [playedNotes, setPlayedNotes] = useState(new Set());
-
-  const onPlayNoteInput = useCallback((midiNumber) => {
-    setPlayedNotes((prev) => {
-      const next = new Set(prev);
-      next.add(midiNumber);
-      return next;
-    });
-  }, []);
-
-  const onStopNoteInput = useCallback((midiNumber) => {
-    setPlayedNotes((prev) => {
-      const next = new Set(prev);
-      next.delete(midiNumber);
-      return next;
-    });
-  }, []);
-
-  const activeNotes = [
-    ...new Set([...highlightedMidis, ...Array.from(playedNotes)]),
-  ];
+  const activeNotes = highlightedMidis;
 
   const pianoWidth = containerWidth > 0 ? containerWidth : 900;
 
@@ -147,8 +127,6 @@ const RealisticKeyboard = ({ highlightedNotes = [] }) => {
         <RPiano
           noteRange={{ first: firstNote, last: lastNote }}
           activeNotes={activeNotes}
-          onPlayNoteInput={onPlayNoteInput}
-          onStopNoteInput={onStopNoteInput}
           keyWidthToHeight={0.33}
           width={pianoWidth}
         />

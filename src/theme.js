@@ -3,18 +3,18 @@ import { createTheme } from '@mui/material/styles';
 export const theme = createTheme({
     palette: {
       primary: {
-        main: '#6a89cc', // A softer, more muted slate blue
+        main: '#4a69bd', // Deep royal blue for a more polished look
       },
       secondary: {
-        main: '#b28dbb', // A more sophisticated, muted lavender
+        main: '#8e44ad', // Richer amethyst purple
       },
       background: {
-        default: '#f0f2f5', // Very soft blue-gray
-        paper: 'rgba(255, 255, 255, 0.4)', // More transparent for glass
+        default: '#f0f4f8', // Crisp, clean ice-white blue
+        paper: 'rgba(255, 255, 255, 0.4)', // Slightly more opaque for better readability with heavy blur
       },
       text: {
-        primary: '#34495e',
-        secondary: '#7f8c8d',
+        primary: '#1a2a3a', // Deep charcoal navy for maximum contrast
+        secondary: '#546e7a',
       },
     },
   typography: {
