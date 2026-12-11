@@ -9,6 +9,7 @@ const Selector = () => {
         <Select
           labelId="selector-label"
           id="selector"
+          aria-label="Chord selector"
           label="Selector"
           defaultValue="option1"
         >
